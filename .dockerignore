@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+pnpm-debug.log*
+Dockerfile*
+docker-compose*.yml
