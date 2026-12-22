@@ -10,7 +10,7 @@ Aplicação full-stack demonstrativa para descoberta de barbearias, consulta de 
 - Autenticação via Google quando OAuth estiver configurado.
 - Integração de pagamento com Stripe, mediante credenciais e webhook.
 
-O assistente utiliza o modelo OpenAI `gpt-4o-mini` e exige `OPENAI_API_KEY`. Sem essa chave, a rota do chat retorna HTTP 503 com uma mensagem de configuração. Login Google e checkout Stripe também dependem das credenciais descritas em `.env.example`.
+O assistente utiliza o Google Gemini `gemini-3.8-flash` por meio do Vercel AI SDK e exige `GOOGLE_GENERATIVE_AI_API_KEY`. Sem essa chave, a rota do chat retorna HTTP 503 com uma mensagem de configuração. Login Google e checkout Stripe também dependem das credenciais descritas em `.env.example`.
 
 ## Desenvolvimento local
 
@@ -34,7 +34,7 @@ O seed cria barbearias, endereços e telefones fictícios apenas quando a tabela
 - `DATABASE_URL`: conexão PostgreSQL.
 - `BETTER_AUTH_SECRET` e `BETTER_AUTH_URL`: autenticação.
 - `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`: login social Google.
-- `OPENAI_API_KEY`: chat e ferramentas de agendamento com IA.
+- `GOOGLE_GENERATIVE_AI_API_KEY`: acesso ao Gemini para o chat e as ferramentas de agendamento com IA.
 - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` e `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`: cobrança/checkout.
 - `NEXT_PUBLIC_APP_URL`: URL pública da aplicação.
 
