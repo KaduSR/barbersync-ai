@@ -1,0 +1,64 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: barbersync
+      POSTGRES_USER: barbersync
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    volumes:
+      - barbersync_pgdata:/var/lib/postgresql/data
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U barbersync -d barbersync"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  app:
+    image: ghcr.io/kadusr/barbersync-ai:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      DATABASE_URL: postgresql://barbersync:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@db:5432/barbersync?schema=public
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET is required}
+      BETTER_AUTH_URL: https://barbersync.kadudev.com
+      NEXT_PUBLIC_APP_URL: https://barbersync.kadudev.com
+      NEXT_PUBLIC_GOOGLE_AUTH_ENABLED: "false"
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+    networks:
+      - backend
+      - traefik-proxy
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik-proxy
+      - traefik.http.routers.barbersync-http.rule=Host(`barbersync.kadudev.com`)
+      - traefik.http.routers.barbersync-http.entrypoints=web
+      - traefik.http.routers.barbersync-http.service=barbersync-service
+      - traefik.http.routers.barbersync-https.rule=Host(`barbersync.kadudev.com`)
+      - traefik.http.routers.barbersync-https.entrypoints=websecure
+      - traefik.http.routers.barbersync-https.tls=true
+      - traefik.http.routers.barbersync-https.tls.certresolver=letsencrypt
+      - traefik.http.routers.barbersync-https.service=barbersync-service
+      - traefik.http.services.barbersync-service.loadbalancer.server.port=3000
+
+volumes:
+  barbersync_pgdata:
+
+networks:
+  backend:
+    driver: bridge
+  traefik-proxy:
+    external: true
