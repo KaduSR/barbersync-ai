@@ -1,21 +1,21 @@
 import { streamText, convertToModelMessages, tool, stepCountIs } from "ai";
-import { openai } from "@ai-sdk/openai";
+import { google } from "@ai-sdk/google";
 import z from "zod";
 import { prisma } from "@/lib/prisma";
 import { getDateAvailableTimeSlots } from "@/app/_actions/get-date-available-time-slots";
 import { createBooking } from "@/app/_actions/create-booking";
 
 export const POST = async (request: Request) => {
-  if (!process.env.OPENAI_API_KEY) {
+  if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
     return Response.json(
-      { error: "Assistente indisponível: configure OPENAI_API_KEY no ambiente da aplicação." },
+      { error: "Assistente indisponível: configure GOOGLE_GENERATIVE_AI_API_KEY no ambiente da aplicação." },
       { status: 503 },
     );
   }
 
   const { messages } = await request.json();
   const result = streamText({
-    model: openai("gpt-4o-mini"),
+    model: google("gemini-3.8-flash"),
     stopWhen: stepCountIs(10),
     system: `Você é o BarberSync AI, um assistente virtual de agendamento de barbearias.
 
