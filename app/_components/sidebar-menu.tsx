@@ -15,8 +15,10 @@ import { SheetClose } from "./ui/sheet";
 
 const SidebarMenu = () => {
   const { data: session } = authClient.useSession();
+  const googleAuthEnabled = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
 
   const handleLogin = async () => {
+    if (!googleAuthEnabled) return;
     await authClient.signIn.social({
       provider: "google",
     });
@@ -52,9 +54,10 @@ const SidebarMenu = () => {
             </div>
             <Button
               onClick={handleLogin}
+              disabled={!googleAuthEnabled}
               className="gap-3 rounded-full px-6 py-3"
             >
-              <span className="text-sm font-semibold">Login</span>
+              <span className="text-sm font-semibold">{googleAuthEnabled ? "Login" : "Login indisponível"}</span>
               <LogInIcon className="size-4" />
             </Button>
           </div>
