@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { Button } from "./ui/button";
-import { MenuIcon, MessageCircleIcon } from "lucide-react";
+import { MenuIcon, MessageCircleIcon, Scissors } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -17,17 +16,20 @@ import { ThemeToggle } from "./theme-toggle";
 const Header = () => {
   return (
     <header className="flex items-center justify-between bg-background px-5 py-6">
-      <Image src="/logo.svg" alt="Aparatus" width={100} height={26.09} />
+      <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
+        <Scissors className="size-5 text-primary" aria-hidden="true" />
+        <span>BarberSync <span className="text-primary">AI</span></span>
+      </Link>
       <div className="flex items-center gap-2">
         <ThemeToggle />
-        <Button variant="outline" size="icon" asChild>
+        <Button variant="outline" size="icon" asChild aria-label="Abrir assistente de IA">
           <Link href="/chat">
             <MessageCircleIcon />
           </Link>
         </Button>
         <Sheet>
           <SheetTrigger asChild>
-            <Button variant="outline" size="icon">
+            <Button variant="outline" size="icon" aria-label="Abrir menu">
               <MenuIcon />
             </Button>
           </SheetTrigger>
