@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BarberSync AI
 
-## Getting Started
+Aplicação full-stack demonstrativa para descoberta de barbearias, consulta de horários e agendamento assistido por IA. Stack: Next.js 16, React 19, TypeScript, Prisma 7, PostgreSQL, Better Auth e Vercel AI SDK.
 
-First, run the development server:
+## Funcionalidades presentes
+
+- Catálogo de barbearias e serviços.
+- Consulta de disponibilidade por data.
+- Assistente conversacional com ferramentas para pesquisar barbearias, consultar horários e iniciar agendamentos.
+- Autenticação via Google quando OAuth estiver configurado.
+- Integração de pagamento com Stripe, mediante credenciais e webhook.
+
+O assistente utiliza o modelo OpenAI `gpt-4o-mini` e exige `OPENAI_API_KEY`. Sem essa chave, a rota do chat retorna HTTP 503 com uma mensagem de configuração. Login Google e checkout Stripe também dependem das credenciais descritas em `.env.example`.
+
+## Desenvolvimento local
+
+Requisitos: Node.js 22+, pnpm e PostgreSQL.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+corepack enable
+pnpm install --frozen-lockfile
+cp .env.example .env
+pnpm exec prisma db push
+pnpm exec prisma db seed
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Dados de demonstração
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+O seed cria barbearias, endereços e telefones fictícios apenas quando a tabela está vazia. Ele não é executado novamente sobre uma base que já contenha dados.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Variáveis e serviços externos
 
-## Learn More
+- `DATABASE_URL`: conexão PostgreSQL.
+- `BETTER_AUTH_SECRET` e `BETTER_AUTH_URL`: autenticação.
+- `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`: login social Google.
+- `OPENAI_API_KEY`: chat e ferramentas de agendamento com IA.
+- `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` e `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`: cobrança/checkout.
+- `NEXT_PUBLIC_APP_URL`: URL pública da aplicação.
 
-To learn more about Next.js, take a look at the following resources:
+Não comite segredos reais. Gere o segredo Better Auth com `openssl rand -base64 32`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Créditos e uso
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Este projeto é um estudo adaptado a partir de material educacional da Fullstack Club Educação. Consulte os termos e permissões do material de origem antes de redistribuir ou usar comercialmente.
