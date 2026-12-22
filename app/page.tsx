@@ -13,6 +13,10 @@ import {
 } from "./_components/ui/page";
 import QuickSearchButtons from "./_components/quick-search-buttons";
 
+// The page reads live PostgreSQL data and must be rendered at request time,
+// not during the Docker image build.
+export const dynamic = "force-dynamic";
+
 const Home = async () => {
   const recommendedBarbershops = await prisma.barbershop.findMany({
     orderBy: {
