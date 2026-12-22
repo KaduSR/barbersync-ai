@@ -6,11 +6,18 @@ import { getDateAvailableTimeSlots } from "@/app/_actions/get-date-available-tim
 import { createBooking } from "@/app/_actions/create-booking";
 
 export const POST = async (request: Request) => {
+  if (!process.env.OPENAI_API_KEY) {
+    return Response.json(
+      { error: "Assistente indisponível: configure OPENAI_API_KEY no ambiente da aplicação." },
+      { status: 503 },
+    );
+  }
+
   const { messages } = await request.json();
   const result = streamText({
     model: openai("gpt-4o-mini"),
     stopWhen: stepCountIs(10),
-    system: `Você é o Agenda.ai, um assistente virtual de agendamento de barbearias.
+    system: `Você é o BarberSync AI, um assistente virtual de agendamento de barbearias.
 
     DATA ATUAL: Hoje é ${new Date().toLocaleDateString("pt-BR", {
       weekday: "long",
